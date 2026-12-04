@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>여행 준비물 체크리스트</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #FFEFD2;
+        }
+        /* 스크롤바 숨김 처리 (모바일 앱 느낌) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 체크박스 커스텀 애니메이션 */
+        .check-transition {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center min-h-screen">
+
+    <!-- 스마트폰 프레임 컨테이너 -->
+    <div class="w-full max-w-md bg-[#FFFDF9] min-h-screen sm:min-h-[844px] sm:my-6 sm:rounded-[2.5rem] sm:shadow-2xl sm:border sm:border-[#6AB0AF]/25 flex flex-col relative overflow-hidden">
+        
+        <!-- 상단 헤더 & 진행률 영역 -->
+        <header class="bg-[#6AB0AF] text-white pt-8 pb-6 px-6 rounded-b-3xl shadow-md z-10 shrink-0">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span class="text-[#FFF2A5] text-xs font-semibold tracking-wider uppercase block mb-0.5">Travel Packing List</span>
+                    <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+                        <span>✈️</span> 여행 준비물
+                    </h1>
+                </div>
+                <button id="resetBtn" onclick="openConfirmModal()" class="text-xs bg-white/20 hover:bg-white/30 active:scale-95 transition px-3 py-1.5 rounded-full font-medium backdrop-blur-sm text-white">
+                    초기화
+                </button>
+            </div>
+
+            <!-- 진행률 카드 -->
+            <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/25">
+                <div class="flex justify-between items-end mb-2">
+                    <div>
+                        <span class="text-xs text-[#FFEFD2] block">준비 완료</span>
+                        <div class="text-lg font-bold">
+                            <span id="completedCount">0</span> <span class="text-sm font-normal text-[#FFEFD2]">/ <span id="totalCount">0</span>개</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="progressPercent" class="text-2xl font-extrabold tracking-tight text-[#FFF2A5]">0%</span>
+                    </div>
+                </div>
+                <!-- 프로그레스 바 -->
+                <div class="w-full bg-black/15 rounded-full h-2.5 overflow-hidden">
+                    <div id="progressBar" class="bg-[#FFF2A5] h-full rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                </div>
+                <p id="statusMessage" class="text-xs text-[#FFEFD2] mt-2.5 text-center font-medium">
+                    하나씩 차근차근 챙겨볼까요? 🎒
+                </p>
+            </div>
+        </header>
+
+        <!-- 카테고리 필터 탭 -->
+        <nav class="px-4 pt-4 pb-2.5 bg-[#FFFDF9] shrink-0 border-b border-[#FFEFD2]">
+            <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button data-cat="전체" class="cat-tab active px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-[#6AB0AF] text-white shadow-sm">
+                    전체
+                </button>
+                <button data-cat="의류" class="cat-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-[#FFEFD2]/70 text-slate-700 hover:bg-[#FFEFD2]">
+                    👕 의류
+                </button>
+                <button data-cat="세면도구" class="cat-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-[#FFEFD2]/70 text-slate-700 hover:bg-[#FFEFD2]">
+                    🪥 세면도구
+                </button>
+                <button data-cat="전자기기" class="cat-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-[#FFEFD2]/70 text-slate-700 hover:bg-[#FFEFD2]">
+                    🔌 전자기기
+                </button>
+                <button data-cat="기타" class="cat-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-[#FFEFD2]/70 text-slate-700 hover:bg-[#FFEFD2]">
+                    🎒 기타
+                </button>
+            </div>
+        </nav>
+
+        <!-- 준비물 리스트 영역 -->
+        <main id="checklistContainer" class="flex-1 overflow-y-auto px-5 py-4 space-y-6 pb-32 no-scrollbar">
+            <!-- 자바스크립트로 동적 렌더링 -->
+        </main>
+
+        <!-- 하단 고정 입력 폼 -->
+        <footer class="absolute bottom-0 left-0 right-0 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#FFEFD2] p-4 z-20">
+            <form id="addItemForm" class="flex flex-col gap-2.5">
+                <div class="flex gap-2">
+                    <select id="categorySelect" aria-label="카테고리 선택" class="bg-[#FFEFD2]/60 text-slate-700 text-sm font-semibold rounded-xl px-3 py-3 border border-[#6AB0AF]/30 focus:outline-none focus:ring-2 focus:ring-[#6AB0AF] shrink-0">
+                        <option value="의류">👕 의류</option>
+                        <option value="세면도구">🪥 세면도구</option>
+                        <option value="전자기기">🔌 전자기기</option>
+                        <option value="기타">🎒 기타</option>
+                    </select>
+                    <input 
+                        type="text" 
+                        id="itemInput" 
+                        placeholder="새 준비물 입력 (예: 선글라스)" 
+                        class="flex-1 bg-[#FFEFD2]/40 text-slate-800 placeholder-slate-400 text-sm rounded-xl px-4 py-3 border border-[#6AB0AF]/30 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#6AB0AF] transition"
+                        autocomplete="off"
+                    >
+                    <button 
+                        type="submit" 
+                        class="bg-[#F5A89A] hover:bg-[#f29584] active:scale-95 text-white font-bold rounded-xl px-4 py-3 text-sm shadow-sm transition shrink-0 flex items-center justify-center"
+                        aria-label="준비물 추가"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </footer>
+
+        <!-- 토스트 메시지 (알림용) -->
+        <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#6AB0AF] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+            알림 메시지
+        </div>
+
+        <!-- 커스텀 초기화 확인 모달 (confirm() 대체) -->
+        <div id="confirmModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+            <div class="bg-[#FFFDF9] rounded-3xl p-6 max-w-xs w-full shadow-2xl border border-[#FFEFD2] transform transition-all">
+                <div class="text-center">
+                    <div class="w-12 h-12 rounded-full bg-[#FFF2A5] text-slate-700 flex items-center justify-center mx-auto mb-3 text-xl shadow-xs">
+                        🔄
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-1">목록 초기화</h3>
+                    <p class="text-xs text-slate-500 mb-5 leading-relaxed">
+                        체크 상태를 모두 해제할까요, 아니면 기본 여행 준비물 목록으로 되돌릴까요?
+                    </p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <button onclick="uncheckAllItems()" class="w-full py-2.5 px-4 bg-[#6AB0AF] hover:bg-[#599e9d] text-white text-sm font-semibold rounded-xl transition">
+                        체크만 모두 해제하기
+                    </button>
+                    <button onclick="resetToDefault()" class="w-full py-2.5 px-4 bg-[#F5A89A]/25 hover:bg-[#F5A89A]/40 text-[#d96b59] text-sm font-semibold rounded-xl transition">
+                        기본 목록으로 초기화
+                    </button>
+                    <button onclick="closeConfirmModal()" class="w-full py-2.5 px-4 bg-[#FFEFD2] hover:bg-[#f7e1b8] text-slate-700 text-sm font-medium rounded-xl transition mt-1">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // localStorage 저장 키
+        const STORAGE_KEY = 'travel_checklist_items_v1';
+
+        // 카테고리 메타데이터 (파스텔 색상 팔레트 적용)
+        const CATEGORIES = [
+            { id: '의류', icon: '👕', color: 'bg-[#6AB0AF]/20 text-[#498786] border-[#6AB0AF]/30' },
+            { id: '세면도구', icon: '🪥', color: 'bg-[#FFF2A5] text-amber-800 border-amber-300/50' },
+            { id: '전자기기', icon: '🔌', color: 'bg-[#F5A89A]/30 text-[#c95b49] border-[#F5A89A]/40' },
+            { id: '기타', icon: '🎒', color: 'bg-[#FFEFD2] text-amber-900 border-amber-200' }
+        ];
+
+        // 최초 접속 시 제공될 기본 여행 준비물 데이터
+        const DEFAULT_ITEMS = [
+            { id: '1', category: '의류', text: '상의 & 하의 (일정별 여벌)', checked: false },
+            { id: '2', category: '의류', text: '속옷 및 양말', checked: false },
+            { id: '3', category: '의류', text: '잠옷 / 편한 실내복', checked: false },
+            { id: '4', category: '의류', text: '얇은 겉옷 (바람막이/가디건)', checked: false },
+            { id: '5', category: '세면도구', text: '칫솔 & 치약 세트', checked: false },
+            { id: '6', category: '세면도구', text: '클렌징폼 & 스킨케어', checked: false },
+            { id: '7', category: '세면도구', text: '선크림', checked: false },
+            { id: '8', category: '전자기기', text: '스마트폰 충전기 & 케이블', checked: false },
+            { id: '9', category: '전자기기', text: '보조배터리', checked: false },
+            { id: '10', category: '전자기기', text: '이어폰 / 헤드폰', checked: false },
+            { id: '11', category: '기타', text: '신분증 / 여권 및 지갑', checked: false },
+            { id: '12', category: '기타', text: '상비약 (소화제, 진통제, 밴드)', checked: false },
+            { id: '13', category: '기타', text: '휴대용 티슈 & 물티슈', checked: false }
+        ];
+
+        // 앱 상태 변수
+        let items = [];
+        let currentFilter = '전체';
+        let toastTimeout = null;
+
+        // DOM 요소 참조
+        const checklistContainer = document.getElementById('checklistContainer');
+        const completedCountEl = document.getElementById('completedCount');
+        const totalCountEl = document.getElementById('totalCount');
+        const progressPercentEl = document.getElementById('progressPercent');
+        const progressBarEl = document.getElementById('progressBar');
+        const statusMessageEl = document.getElementById('statusMessage');
+        const addItemForm = document.getElementById('addItemForm');
+        const categorySelect = document.getElementById('categorySelect');
+        const itemInput = document.getElementById('itemInput');
+        const categoryTabs = document.querySelectorAll('.cat-tab');
+        const confirmModal = document.getElementById('confirmModal');
+
+        // 초기화 실행
+        function initApp() {
+            loadItems();
+            setupEventListeners();
+            renderAll();
+        }
+
+        // localStorage에서 데이터 불러오기
+        function loadItems() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    items = Array.isArray(parsed) ? parsed : [...DEFAULT_ITEMS];
+                } else {
+                    items = [...DEFAULT_ITEMS];
+                    saveItems();
+                }
+            } catch (error) {
+                console.error('데이터 로드 오류:', error);
+                items = [...DEFAULT_ITEMS];
+            }
+        }
+
+        // localStorage에 데이터 자동 저장
+        function saveItems() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            } catch (error) {
+                console.error('데이터 저장 오류:', error);
+                showToast('저장 공간이 부족하여 저장하지 못했습니다.');
+            }
+        }
+
+        // 이벤트 리스너 등록
+        function setupEventListeners() {
+            // 새 준비물 추가 폼 제출
+            addItemForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = itemInput.value.trim();
+                const category = categorySelect.value;
+
+                if (!text) {
+                    showToast('준비물 이름을 입력해주세요!');
+                    itemInput.focus();
+                    return;
+                }
+
+                addItem(category, text);
+                itemInput.value = '';
+                itemInput.focus();
+            });
+
+            // 상단 카테고리 탭 클릭
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    currentFilter = tab.dataset.cat;
+                    
+                    // 탭 스타일 업데이트
+                    categoryTabs.forEach(t => {
+                        t.classList.remove('bg-[#6AB0AF]', 'text-white', 'shadow-sm', 'font-semibold');
+                        t.classList.add('bg-[#FFEFD2]/70', 'text-slate-700', 'font-medium');
+                    });
+                    tab.classList.remove('bg-[#FFEFD2]/70', 'text-slate-700', 'font-medium');
+                    tab.classList.add('bg-[#6AB0AF]', 'text-white', 'shadow-sm', 'font-semibold');
+
+                    // 특정 카테고리 탭 선택 시 하단 추가 Select도 연동
+                    if (currentFilter !== '전체') {
+                        categorySelect.value = currentFilter;
+                    }
+
+                    renderList();
+                });
+            });
+        }
+
+        // 새 항목 추가
+        function addItem(category, text) {
+            const newItem = {
+                id: Date.now().toString() + Math.random().toString(36).substring(2, 6),
+                category: category,
+                text: text,
+                checked: false
+            };
+
+            items.push(newItem);
+            saveItems();
+            renderAll();
+            showToast(`'${text}' 추가 완료!`);
+
+            // 스크롤을 맨 아래로 부드럽게 이동
+            setTimeout(() => {
+                checklistContainer.scrollTo({
+                    top: checklistContainer.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 50);
+        }
+
+        // 항목 체크 토글
+        function toggleItem(id) {
+            const target = items.find(item => item.id === id);
+            if (target) {
+                target.checked = !target.checked;
+                saveItems();
+                renderAll();
+            }
+        }
+
+        // 항목 삭제
+        function deleteItem(id, event) {
+            event.stopPropagation(); // 부모의 체크 토글 클릭 이벤트 방지
+            const targetIndex = items.findIndex(item => item.id === id);
+            if (targetIndex > -1) {
+                const deletedName = items[targetIndex].text;
+                items.splice(targetIndex, 1);
+                saveItems();
+                renderAll();
+                showToast(`'${deletedName}' 삭제됨`);
+            }
+        }
+
+        // 진행률 및 상태 메시지 업데이트
+        function updateProgress() {
+            const total = items.length;
+            const completed = items.filter(item => item.checked).length;
+            const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            completedCountEl.textContent = completed;
+            totalCountEl.textContent = total;
+            progressPercentEl.textContent = `${percent}%`;
+            progressBarEl.style.width = `${percent}%`;
+
+            // 진행률에 따른 안내 문구 변경
+            if (total === 0) {
+                statusMessageEl.textContent = '아래에서 여행 준비물을 추가해보세요! ✍️';
+            } else if (percent === 0) {
+                statusMessageEl.textContent = '하나씩 차근차근 챙겨볼까요? 🎒';
+            } else if (percent < 50) {
+                statusMessageEl.textContent = '좋은 시작이에요! 계속 챙겨보세요 👍';
+            } else if (percent < 100) {
+                statusMessageEl.textContent = '절반 이상 완료! 거의 다 챙겼어요 ✨';
+            } else {
+                statusMessageEl.textContent = '모든 준비 완료! 즐거운 여행 되세요! 🎉✈️';
+            }
+        }
+
+        // 카테고리별 준비물 목록 렌더링
+        function renderList() {
+            checklistContainer.innerHTML = '';
+
+            // 현재 필터에 표시할 카테고리 목록 결정
+            const targetCategories = currentFilter === '전체' 
+                ? CATEGORIES 
+                : CATEGORIES.filter(c => c.id === currentFilter);
+
+            let hasAnyItems = false;
+
+            targetCategories.forEach(cat => {
+                const catItems = items.filter(item => item.category === cat.id);
+                if (catItems.length > 0) hasAnyItems = true;
+
+                // 전체 보기일 때 항목이 없는 카테고리는 건너뛰기 (단, 특정 탭 선택 시에는 빈 안내 표시)
+                if (currentFilter === '전체' && catItems.length === 0) return;
+
+                const catCompleted = catItems.filter(i => i.checked).length;
+
+                // 카테고리 섹션 생성
+                const section = document.createElement('section');
+                section.className = 'space-y-2.5';
+
+                // 카테고리 헤더
+                section.innerHTML = `
+                    <div class="flex items-center justify-between px-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg ${cat.color} border flex items-center justify-center text-sm shadow-2xs">
+                                ${cat.icon}
+                            </span>
+                            <h2 class="font-bold text-slate-800 text-base">${cat.id}</h2>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FFEFD2] text-slate-600">
+                            ${catCompleted} / ${catItems.length}
+                        </span>
+                    </div>
+                `;
+
+                // 아이템 카드 리스트
+                const listUl = document.createElement('ul');
+                listUl.className = 'space-y-2';
+
+                if (catItems.length === 0) {
+                    listUl.innerHTML = `
+                        <li class="text-center py-6 bg-[#FFEFD2]/30 rounded-2xl border border-dashed border-[#6AB0AF]/30 text-xs text-slate-400">
+                            등록된 ${cat.id} 준비물이 없습니다.
+                        </li>
+                    `;
+                } else {
+                    catItems.forEach(item => {
+                        const li = document.createElement('li');
+                        li.onclick = () => toggleItem(item.id);
+                        li.className = `group flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer select-none active:scale-[0.99] ${
+                            item.checked 
+                                ? 'bg-[#FFEFD2]/35 border-[#FFEFD2]' 
+                                : 'bg-white border-[#FFEFD2] shadow-2xs hover:border-[#6AB0AF]'
+                        }`;
+
+                        li.innerHTML = `
+                            <div class="flex items-center gap-3.5 flex-1 min-w-0 pr-2">
+                                <!-- 커스텀 원형 체크박스 -->
+                                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 check-transition ${
+                                    item.checked 
+                                        ? 'bg-[#6AB0AF] text-white shadow-xs' 
+                                        : 'border-2 border-[#6AB0AF]/40 bg-white group-hover:border-[#6AB0AF]'
+                                }">
+                                    ${item.checked ? `
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                        </svg>
+                                    ` : ''}
+                                </div>
+                                <!-- 준비물 텍스트 -->
+                                <span class="text-sm font-medium truncate transition-all ${
+                                    item.checked ? 'line-through text-slate-400' : 'text-slate-700'
+                                }">
+                                    ${escapeHTML(item.text)}
+                                </span>
+                            </div>
+                            <!-- 삭제 버튼 -->
+                            <button 
+                                type="button"
+                                onclick="deleteItem('${item.id}', event)"
+                                class="p-2 -mr-1.5 text-slate-300 hover:text-[#F5A89A] hover:bg-[#F5A89A]/15 rounded-xl transition shrink-0"
+                                aria-label="삭제"
+                                title="준비물 삭제"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        `;
+                        listUl.appendChild(li);
+                    });
+                }
+
+                section.appendChild(listUl);
+                checklistContainer.appendChild(section);
+            });
+
+            // 전체 목록이 비어 있을 때 안내 화면
+            if (!hasAnyItems) {
+                checklistContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-16 text-center">
+                        <div class="w-16 h-16 bg-[#FFEFD2] rounded-full flex items-center justify-center text-3xl mb-3">
+                            🧳
+                        </div>
+                        <p class="text-slate-700 font-semibold text-sm mb-1">준비물 목록이 비어있어요</p>
+                        <p class="text-slate-400 text-xs">아래 입력창에서 필요한 물건을 추가해보세요!</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 전체 화면 갱신
+        function renderAll() {
+            updateProgress();
+            renderList();
+        }
+
+        // 초기화 모달 제어
+        function openConfirmModal() {
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        }
+
+        // 모든 체크만 해제
+        function uncheckAllItems() {
+            items = items.map(item => ({ ...item, checked: false }));
+            saveItems();
+            renderAll();
+            closeConfirmModal();
+            showToast('모든 체크가 해제되었습니다.');
+        }
+
+        // 기본 목록으로 완전 초기화
+        function resetToDefault() {
+            items = DEFAULT_ITEMS.map(item => ({ ...item }));
+            saveItems();
+            renderAll();
+            closeConfirmModal();
+            showToast('기본 준비물 목록으로 초기화되었습니다.');
+        }
+
+        // 하단 토스트 알림 표시
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        // XSS 방지를 위한 HTML 이스케이프
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // 페이지 로드 시 앱 시작
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
